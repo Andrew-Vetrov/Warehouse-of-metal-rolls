@@ -1,0 +1,32 @@
+﻿services:
+  webapp:
+    build:
+      context: .
+      dockerfile: WebApplication/Dockerfile
+    ports:
+      - "8080:8080"
+    env_file:
+      .env
+    environment:
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=${DB_PORT};Database=${DB_NAME};Username=${DB_USER};Password=${DB_PASSWORD}
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:16
+    container_name: ${DB_NAME}
+    env_file:
+      .env
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "${DB_PORT}:${DB_PORT}"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./WebApplication/scripts:/docker-entrypoint-initdb.d
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
